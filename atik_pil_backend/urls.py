@@ -19,5 +19,6 @@ from django.urls import path , include
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('',include('atik_pil.urls'))
+    path('',include('atik_pil.urls')),
+    path('api/',include('atik_pil.urls'))
 ]

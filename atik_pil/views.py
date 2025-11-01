@@ -71,69 +71,6 @@ def BatterySizes(request):
     return Response(serializer.data)
 
 
-@api_view(['POST'])
-def LoginUsers(request):
-    print("Login request received")
-    e_posta = request.data.get('eposta')
-    password = request.data.get('password')
-
-
-    try:
-
-        user = Users.objects.get(e_posta=e_posta)
-        serializer = UsersSerializer(user)
-
-        # Şifre kontrolü
-        if not check_password(password, user.password):
-            print("Şifre yanlış")
-            return Response({"error": "Şifre yanlış"}, status=400)
-
-        # Token hiç yoksa üret
-        if not user.token:
-            user.generate_token()
-
-        return Response({
-            "user": serializer.data,
-            "token": user.token
-        }, status=200)
-
-    except Users.DoesNotExist:
-        return Response({"error": "Kullanıcı bulunamadı"}, status=404)
-
-@api_view(['POST'])
-def RegisterUsers(request):
-    print("Register request received")
-    full_name = request.data.get('fullName')
-    e_posta = request.data.get('eposta')
-    phone = request.data.get('phone')
-    password = request.data.get('password')
-    repassword = request.data.get('rePassword')
-
-    if not (full_name and e_posta and phone and password and repassword):
-        return Response({"error": "Tüm alanlar zorunludur"}, status=400)
-
-    if password != repassword:
-        return Response({"error": "Şifreler uyuşmuyor"}, status=400)
-
-    try:
-        hashed_password = make_password(password)  # şifreyi hashle
-        user = Users.objects.create(
-            full_name=full_name,
-            e_posta=e_posta,
-            phone=phone,
-            point=15,  # başlangıç puanı
-            adress="",  # varsayılan adres boş
-            role='user',  # varsayılan rol
-            password=hashed_password  # hashlenmiş şifreyi kaydet
-        )
-        user.generate_token()
-        serializer = UsersSerializer(user)
-        return Response({
-            "user": serializer.data,
-            "token": user.token
-        }, status=201)
-    except Exception as e:
-        return Response({"error": str(e)}, status=500)
 
 
 @api_view(['GET'])

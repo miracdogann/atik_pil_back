@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import path,include
 from .views import *
 
 urlpatterns = [
@@ -13,8 +13,7 @@ urlpatterns = [
     path("feedbacks", FeedBacks, name="feedbacks"),
     path("battery-sizes", BatterySizes, name="battery-sizes"),
 
-    # login işlemi 
-    path("login/", LoginUsers, name="login"),
-    path("register/", RegisterUsers, name="register"),
-    path("user-info/", userInfo, name="user-info"),
+    # login ve register  işlemi 
+    path("auth/",include("atik_pil.auth.urls")),
+    path("action/",include("atik_pil.actions.urls")),
 ]
