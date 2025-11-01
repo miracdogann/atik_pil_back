@@ -15,5 +15,5 @@ urlpatterns = [
 
     # login ve register  işlemi 
     path("auth/",include("atik_pil.auth.urls")),
-    path("action/",include("atik_pil.actions.urls")),
+    path("actions/",include("atik_pil.actions.urls")),
 ]

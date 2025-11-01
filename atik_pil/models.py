@@ -39,6 +39,9 @@ class Batterydelivery(models.Model):
     delivery_date = models.DateTimeField(blank=True, null=True, verbose_name=_("Delivery Date"))
     image_url = models.TextField(blank=True, null=True, verbose_name=_("Image URL"))
     quantity = models.IntegerField(blank=True, null=True, verbose_name=_("Quantity"))
+    
+    # YENİ EK: Açıklama field'ı
+    description = models.TextField(blank=True, null=True, max_length=500, verbose_name=_("Description"))
 
     kurum_onay_durumu = models.CharField(
         max_length=10,
@@ -68,7 +71,6 @@ class Batterydelivery(models.Model):
 
     def __str__(self):
         return f"Delivery {self.delivery_id} - User: {self.user} - Status: {self.admin_onay_durumu}"
-
 class FeedBack(models.Model):
     feed_back_id = models.AutoField(primary_key=True, verbose_name=_("Feedback ID"))
     user = models.ForeignKey('atik_pil.Users', on_delete=models.DO_NOTHING, blank=True, null=True, verbose_name=_("User"))
@@ -140,10 +142,21 @@ class Staff(models.Model):
         return f"Staff: {self.staff} - Institution: {self.kurum}"
 
 class UserReward(models.Model):
+    class StatusChoices(models.TextChoices):  # <-- YENİ EK: Status choices
+        SIPARIS_ALINDI = 'siparis_alindi', _('Sipariş Alındı')
+        SIPARIS_GONDERILDI = 'siparis_gonderildi', _('Sipariş Gönderildi')
+        SIPARIS_IPTAL_EDILDI = 'siparis_iptal_edildi', _('Sipariş İptal Edildi')
+        SIPARIS_TESLIM_EDILDI = 'siparis_teslim_edildi', _('Sipariş Teslim Edildi')
+
     user = models.ForeignKey('atik_pil.Users', on_delete=models.DO_NOTHING, blank=True, null=True, verbose_name=_("User"))
     reward = models.ForeignKey(Reward, on_delete=models.DO_NOTHING, blank=True, null=True, verbose_name=_("Reward"))
     adress = models.TextField(blank=True, null=True, verbose_name=_("Address"))
-    status = models.CharField(max_length=13, blank=True, null=True, verbose_name=_("Status"))
+    status = models.CharField(
+        max_length=25,  # <-- YENİ EK: Max length artırıldı (uzun status isimleri için)
+        choices=StatusChoices.choices,  # <-- YENİ EK: Choices eklendi
+        default=StatusChoices.SIPARIS_ALINDI,  # <-- YENİ EK: Default 'sipariş alındı'
+        verbose_name=_("Status")
+    )
     total_point = models.IntegerField(blank=True, null=True, verbose_name=_("Total Point"))
     order_date = models.DateTimeField(blank=True, null=True, verbose_name=_("Order Date"))
 
@@ -155,7 +168,6 @@ class UserReward(models.Model):
 
     def __str__(self):
         return f"User Reward: {self.user} - {self.reward}"
-
 class CustomUserManager(BaseUserManager):
     """
     "e_posta" alanını unique identifier olarak kullanan özel User Manager.
